@@ -11,65 +11,38 @@ st.set_page_config(
     layout="wide",
 )
 
-# Tema Beige/Krim Menenangkan & Animasi Tombol
 st.markdown(
     """
 <style>
-    .stApp {
-        background-color: #F7F3EB;
-        color: #3D352E;
-        font-family: 'Segoe UI', sans-serif;
-    }
-    [data-testid="stSidebar"] {
-        background-color: #EFE8D8;
-        border-right: 1px solid #DFD5C0;
-    }
+    .stApp { background-color: #F7F3EB; color: #3D352E; font-family: 'Segoe UI', sans-serif; }
+    [data-testid="stSidebar"] { background-color: #EFE8D8; border-right: 1px solid #DFD5C0; }
     .card-beige {
-        background-color: #FFFDF9;
-        padding: 24px;
-        border-radius: 16px;
-        border: 1px solid #E5DCCB;
-        box-shadow: 0 4px 14px rgba(61, 53, 46, 0.05);
-        margin-bottom: 16px;
+        background-color: #FFFDF9; padding: 24px; border-radius: 16px;
+        border: 1px solid #E5DCCB; box-shadow: 0 4px 14px rgba(61, 53, 46, 0.05); margin-bottom: 16px;
     }
     div.stButton > button, div.stDownloadButton > button {
-        background-color: #8C7A6B;
-        color: #FFFDF9;
-        border: none;
-        border-radius: 10px;
-        padding: 10px 22px;
-        font-weight: 600;
-        transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+        background-color: #8C7A6B; color: #FFFDF9; border: none; border-radius: 10px;
+        padding: 10px 22px; font-weight: 600; transition: all 0.28s ease;
         box-shadow: 0 3px 8px rgba(140, 122, 107, 0.25);
     }
     div.stButton > button:hover, div.stDownloadButton > button:hover {
-        background-color: #6E5D4F;
-        color: #FFFFFF;
-        transform: translateY(-3px) scale(1.02);
+        background-color: #6E5D4F; color: #FFFFFF; transform: translateY(-3px) scale(1.02);
         box-shadow: 0 7px 16px rgba(110, 93, 79, 0.35);
     }
-    div.stButton > button:active {
-        transform: translateY(0px) scale(0.98);
-    }
     .stTextInput > div > div > input {
-        background-color: #FFFDF9;
-        border: 1px solid #D6CBB8;
-        border-radius: 8px;
-        color: #3D352E;
+        background-color: #FFFDF9; border: 1px solid #D6CBB8; border-radius: 8px; color: #3D352E;
     }
 </style>
 """,
     unsafe_allow_html=True,
 )
 
-SUPABASE_URL = st.secrets.get("SUPABASE_URL", "")
-SUPABASE_KEY = st.secrets.get("SUPABASE_KEY", "")
-GEMINI_API_KEY = st.secrets.get("GEMINI_API_KEY", "")
+SUPABASE_URL = st.secrets.get("SUPABASE_URL", "").strip()
+SUPABASE_KEY = st.secrets.get("SUPABASE_KEY", "").strip()
+GEMINI_API_KEY = st.secrets.get("GEMINI_API_KEY", "").strip()
 
 if not (SUPABASE_URL and SUPABASE_KEY and GEMINI_API_KEY):
-  st.error(
-      "⚠️ Harap isi SUPABASE_URL, SUPABASE_KEY, dan GEMINI_API_KEY di menu Settings -> Secrets Streamlit."
-  )
+  st.error("⚠️ Lengkapi SUPABASE_URL, SUPABASE_KEY, dan GEMINI_API_KEY di Secrets.")
   st.stop()
 
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
@@ -77,67 +50,42 @@ gemini_client = genai.Client(api_key=GEMINI_API_KEY)
 
 if "user" not in st.session_state:
   st.session_state.user = None
-def halaman_autentikasi():
-  st.markdown(
-      "<h1 style='text-align:center; color:#4A3F35;'>🌿 PRAKTIKA</h1>",
-      unsafe_allow_html=True,
-  )
-  st.markdown(
-      "<p style='text-align:center; color:#6E5D4F; font-size:17px;'>Platform Rekayasa Aplikasi Praktikum Berbasis Visi Komputer & Kecerdasan Artifisial</p>",
-      unsafe_allow_html=True,
-  )
 
-  col_kiri, col_tengah, col_kanan = st.columns([1, 1.4, 1])
+
+def halaman_autentikasi():
+  st.markdown("<h1 style='text-align:center; color:#4A3F35;'>🌿 PRAKTIKA</h1>", unsafe_allow_html=True)
+  st.markdown("<p style='text-align:center; color:#6E5D4F;'>Platform Rekayasa Aplikasi Praktikum Berbasis Visi Komputer & Kecerdasan Artifisial</p>", unsafe_allow_html=True)
+  _, col_tengah, _ = st.columns([1, 1.4, 1])
 
   with col_tengah:
     st.markdown("<div class='card-beige'>", unsafe_allow_html=True)
-    tab_login, tab_daftar, tab_reset = st.tabs(
-        ["🔑 Masuk (Login)", "📝 Daftar Akun", "✉️ Lupa Password"]
-    )
+    tab_login, tab_daftar, tab_reset = st.tabs(["🔑 Masuk (Login)", "📝 Daftar Akun", "✉️ Lupa Password"])
 
     with tab_login:
       login_email = st.text_input("Email Terdaftar", key="login_email")
       login_pw = st.text_input("Password", type="password", key="login_pw")
-
       if st.button("Masuk Sekarang", use_container_width=True):
         try:
-          res = supabase.auth.sign_in_with_password(
-              {"email": login_email.strip(), "password": login_pw}
-          )
+          res = supabase.auth.sign_in_with_password({"email": login_email.strip(), "password": login_pw})
           st.session_state.user = res.user
-          st.success("Berhasil masuk!")
           st.rerun()
-        except Exception:
-          st.error("Gagal masuk. Periksa kembali email dan password Anda.")
+        except Exception as e:
+          st.error(f"Gagal masuk: {e}")
 
-      st.markdown(
-          "<p style='text-align:center; margin:10px 0; color:#8C7A6B;'>— atau —</p>",
-          unsafe_allow_html=True,
-      )
+      st.markdown("<p style='text-align:center; margin:8px 0; color:#8C7A6B;'>— atau —</p>", unsafe_allow_html=True)
       try:
         oauth = supabase.auth.sign_in_with_oauth({"provider": "google"})
-        st.link_button(
-            "🌐 Lanjutkan dengan Akun Google",
-            oauth.url,
-            use_container_width=True,
-        )
+        st.link_button("🌐 Lanjutkan dengan Akun Google", oauth.url, use_container_width=True)
       except Exception:
-        st.caption(
-            "Login Google aktif setelah Google Provider diatur di Supabase."
-        )
+        pass
 
     with tab_daftar:
       reg_username = st.text_input("Buat Username", key="reg_user")
       reg_email = st.text_input("Alamat Email", key="reg_email")
-      reg_pw = st.text_input(
-          "Buat Password (min. 6 karakter)", type="password", key="reg_pw"
-      )
-
+      reg_pw = st.text_input("Buat Password (min. 6 karakter)", type="password", key="reg_pw")
       if st.button("Daftar Akun Baru", use_container_width=True):
         if len(reg_pw) < 6 or not reg_email or not reg_username:
-          st.warning(
-              "Isi username, email, dan password minimal 6 karakter."
-          )
+          st.warning("Isi username, email, dan password minimal 6 karakter.")
         else:
           try:
             supabase.auth.sign_up({
@@ -145,35 +93,26 @@ def halaman_autentikasi():
                 "password": reg_pw,
                 "options": {"data": {"username": reg_username.strip()}},
             })
-            st.success(
-                "✅ Akun berhasil dibuat! Silakan pindah ke tab Masuk (Login)."
-            )
+            st.success("✅ Akun berhasil dibuat! Silakan pindah ke tab Masuk (Login).")
           except Exception as e:
             st.error(f"Gagal mendaftar: {e}")
 
     with tab_reset:
-      st.write(
-          "Masukkan email Anda untuk menerima tautan pengaturan ulang password."
-      )
-      reset_email = st.text_input(
-          "Email Terdaftar", key="reset_email_input"
-      )
+      reset_email = st.text_input("Masukkan Email Terdaftar", key="reset_email_input")
       if st.button("Kirim Link Reset Password", use_container_width=True):
         if not reset_email:
           st.warning("Masukkan email Anda terlebih dahulu.")
         else:
           try:
             supabase.auth.reset_password_for_email(reset_email.strip())
-            st.success(
-                "📩 Link reset password telah dikirim ke email Anda!"
-            )
+            st.success("📩 Link reset password telah dikirim ke email Anda!")
           except Exception as e:
             st.error(f"Gagal mengirim email: {e}")
-
     st.markdown("</div>", unsafe_allow_html=True)
 def halaman_utama():
   user = st.session_state.user
-  username = user.user_metadata.get("username", user.email.split("@"))
+  meta = user.user_metadata or {}
+  username = meta.get("username", user.email.split("@")[0])
 
   with st.sidebar:
     st.markdown(f"### 👋 Halo, {username}!")
@@ -195,11 +134,7 @@ def halaman_utama():
       )
       if data_riwayat.data:
         for item in data_riwayat.data:
-          if st.button(
-              f"🧪 {item['judul'][:26]}...",
-              key=item["id"],
-              use_container_width=True,
-          ):
+          if st.button(f"🧪 {item['judul'][:25]}...", key=item["id"], use_container_width=True):
             st.session_state.simulasi_aktif = item
       else:
         st.caption("Belum ada praktikum tersimpan.")
@@ -207,14 +142,9 @@ def halaman_utama():
       st.caption("Memuat riwayat...")
 
   st.title("🌿 Meja Laboratorium Virtual PRAKTIKA")
-  st.write(
-      "Unggah foto Lembar Kerja Peserta Didik (LKPD) atau soal praktikum SMA untuk merakit simulasi interaktif."
-  )
+  st.write("Unggah foto Lembar Kerja Peserta Didik (LKPD) atau soal praktikum SMA untuk merakit simulasi interaktif.")
 
-  uploaded_file = st.file_uploader(
-      "Pilih atau foto dokumen praktikum (JPG, JPEG, PNG)",
-      type=["jpg", "jpeg", "png"],
-  )
+  uploaded_file = st.file_uploader("Pilih atau foto dokumen praktikum (JPG, JPEG, PNG)", type=["jpg", "jpeg", "png"])
 
   if uploaded_file is not None:
     image = Image.open(uploaded_file)
@@ -223,45 +153,34 @@ def halaman_utama():
     with col1:
       st.markdown("<div class='card-beige'>", unsafe_allow_html=True)
       st.image(image, caption="Dokumen LKPD", use_container_width=True)
-      proses = st.button(
-          "✨ Bangun & Simpan Simulasi", use_container_width=True
-      )
+      proses = st.button("✨ Bangun & Simpan Simulasi", use_container_width=True)
       st.markdown("</div>", unsafe_allow_html=True)
 
     with col2:
       if proses:
-        with st.spinner(
-            "Gemini AI sedang menganalisis rumus sains dan merakit laboratorium..."
-        ):
-          prompt = """
-                    Kamu adalah insinyur perangkat lunak pendidikan dan guru sains SMA ahli. Analisis gambar praktikum ini.
-                    Berikan 3 bagian output dengan tag persis berikut:
-                    <JUDUL>(Judul singkat praktikum, maks 5 kata)</JUDUL>
-                    <PENJELASAN>(Tujuan, alat & bahan, rumus sains, serta langkah percobaan dalam bahasa Indonesia)</PENJELASAN>
-                    <KODE_SIMULASI>(SATU file kode HTML5 lengkap mandiri dengan CSS dan JS menggunakan <canvas> atau <svg>, lengkap dengan slider pengatur variabel dan perhitungan rumus sains nyata secara real-time. Gunakan latar belakang lembut #FFFDF9)</KODE_SIMULASI>
-                    """
+        with st.spinner("Gemini AI sedang menganalisis rumus sains dan merakit laboratorium..."):
+          prompt = (
+              "Kamu adalah guru sains SMA dan programmer simulasi ahli. Analisis gambar praktikum ini. "
+              "Berikan 3 bagian dengan tag persis: "
+              "<JUDUL>(Judul singkat praktikum maks 5 kata)</JUDUL> "
+              "<PENJELASAN>(Tujuan, alat & bahan, rumus sains, dan langkah percobaan dalam bahasa Indonesia)</PENJELASAN> "
+              "<KODE_SIMULASI>(SATU file kode HTML5 lengkap mandiri dengan CSS dan JS menggunakan <canvas> atau <svg>, "
+              "lengkap dengan slider pengatur variabel dan perhitungan rumus sains nyata secara real-time. Gunakan warna latar #FFFDF9)</KODE_SIMULASI>"
+          )
           try:
             resp = gemini_client.models.generate_content(
-                model="gemini-2.5-flash", contents=
+                model="gemini-2.5-flash",
+                contents=,
             )
             hasil = resp.text
             judul = re.search(r"<JUDUL>(.*?)</JUDUL>", hasil, re.DOTALL)
-            penj = re.search(
-                r"<PENJELASAN>(.*?)</PENJELASAN>", hasil, re.DOTALL
-            )
-            kode = re.search(
-                r"<KODE_SIMULASI>(.*?)</KODE_SIMULASI>", hasil, re.DOTALL
-            )
+            penj = re.search(r"<PENJELASAN>(.*?)</PENJELASAN>", hasil, re.DOTALL)
+            kode = re.search(r"<KODE_SIMULASI>(.*?)</KODE_SIMULASI>", hasil, re.DOTALL)
 
             if judul and penj and kode:
               judul_txt = judul.group(1).strip()
               penj_txt = penj.group(1).strip()
-              kode_txt = (
-                  kode.group(1)
-                  .replace("```html", "")
-                  .replace("```", "")
-                  .strip()
-              )
+              kode_txt = kode.group(1).replace("```html", "").replace("```", "").strip()
 
               supabase.table("riwayat_praktikum").insert({
                   "user_id": user.id,
@@ -278,9 +197,7 @@ def halaman_utama():
               }
               st.rerun()
             else:
-              st.warning(
-                  "Gagal memformat simulasi. Coba unggah foto yang lebih jelas dan klik ulang."
-              )
+              st.warning("Gagal memformat simulasi. Coba unggah foto yang lebih jelas dan klik ulang.")
           except Exception as e:
             st.error(f"Terjadi kendala pemrosesan: {e}")
 
