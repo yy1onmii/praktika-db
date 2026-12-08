@@ -170,9 +170,10 @@ def halaman_utama():
               "lengkap dengan slider pengatur variabel dan perhitungan rumus sains nyata secara real-time. Gunakan warna latar #FFFDF9)</KODE_SIMULASI>"
           )
           try:
+            bahan_input = list((image, prompt))
             resp = gemini_client.models.generate_content(
                 model="gemini-3.8-flash",
-                contents=,
+                contents=bahan_input,
             )
             hasil = resp.text
             judul = re.search(r"<JUDUL>(.*?)</JUDUL>", hasil, re.DOTALL)
