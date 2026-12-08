@@ -109,6 +109,8 @@ def halaman_autentikasi():
           except Exception as e:
             st.error(f"Gagal mengirim email: {e}")
     st.markdown("</div>", unsafe_allow_html=True)
+
+
 def halaman_utama():
   user = st.session_state.user
   meta = user.user_metadata or {}
@@ -169,7 +171,7 @@ def halaman_utama():
           )
           try:
             resp = gemini_client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-3.8-flash",
                 contents=,
             )
             hasil = resp.text
